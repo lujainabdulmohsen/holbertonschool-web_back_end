@@ -38,23 +38,19 @@ class Server:
 
     def get_hyper_index(self, index: int = None,
                         page_size: int = 10) -> Dict:
-        """Return pagination data while skipping deleted dataset rows."""
+        """Return a page without missing items after deletions."""
         dataset = self.indexed_dataset()
-        total = len(self.dataset())
 
-        assert isinstance(index, int) and 0 <= index < total
+        assert index is not None
+        assert 0 <= index < len(self.dataset())
 
-        data = []
-        current_index = index
-
-        while len(data) < page_size and current_index < total:
-            if current_index in dataset:
-                data.append(dataset[current_index])
-            current_index += 1
+        indexes = sorted(key for key in dataset if key >= index)
+        selected = indexes[:page_size]
+        data = [dataset[key] for key in selected]
 
         return {
             "index": index,
             "data": data,
-            "page_size": len(data),
-            "next_index": current_index
+            "page_size": page_size,
+            "next_index": selected[-1] + 1 if selected else index
         }
