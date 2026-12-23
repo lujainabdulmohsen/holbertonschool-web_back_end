@@ -35,25 +35,18 @@ class Server:
 
     def get_hyper_index(self, index: int = None,
                         page_size: int = 10) -> Dict:
-        """Return a page while handling deleted rows."""
+        """Return deletion-resilient pagination data."""
         dataset = self.indexed_dataset()
-
-        if index is None:
-            index = 0
 
         assert isinstance(index, int)
         assert 0 <= index < len(self.dataset())
 
         data = []
         current_index = index
-        total = len(self.dataset())
 
-        while len(data) < page_size and current_index < total:
+        while len(data) < page_size and current_index < len(self.dataset()):
             if current_index in dataset:
                 data.append(dataset[current_index])
-            current_index += 1
-
-        while current_index < total and current_index not in dataset:
             current_index += 1
 
         return {
