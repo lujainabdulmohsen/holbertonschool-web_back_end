@@ -39,12 +39,16 @@ class Server:
         dataset = self.indexed_dataset()
         total = len(self.dataset())
 
+        if index is None:
+            index = 0
+
         assert isinstance(index, int) and 0 <= index < total
+        assert isinstance(page_size, int) and page_size > 0
 
         data = []
         current_index = index
 
-        while len(data) < page_size and current_index < total:
+        while current_index < total and len(data) < page_size:
             if current_index in dataset:
                 data.append(dataset[current_index])
             current_index += 1
@@ -56,5 +60,5 @@ class Server:
             "index": index,
             "data": data,
             "page_size": len(data),
-            "next_index": current_index
+            "next_index": current_index if current_index < total else None
         }
