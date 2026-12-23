@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Deletion-resilient hypermedia pagination."""
+"""Implement deletion-resilient hypermedia pagination."""
 
 import csv
+import math
 from typing import List, Dict
 
 
@@ -10,12 +11,13 @@ class Server:
 
     DATA_FILE = "Popular_Baby_Names.csv"
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """Initialize the dataset and indexed dataset caches."""
         self.__dataset = None
         self.__indexed_dataset = None
 
     def dataset(self) -> List[List]:
-        """Cached dataset."""
+        """Load and return the cached dataset without its header."""
         if self.__dataset is None:
             with open(self.DATA_FILE) as f:
                 reader = csv.reader(f)
@@ -25,9 +27,10 @@ class Server:
         return self.__dataset
 
     def indexed_dataset(self) -> Dict[int, List]:
-        """Dataset indexed by sorting position, starting at 0."""
+        """Return the dataset indexed by sorting position."""
         if self.__indexed_dataset is None:
             dataset = self.dataset()
+            truncated_dataset = dataset[:1000]
             self.__indexed_dataset = {
                 i: dataset[i] for i in range(len(dataset))
             }
@@ -35,30 +38,23 @@ class Server:
 
     def get_hyper_index(self, index: int = None,
                         page_size: int = 10) -> Dict:
-        """Return deletion-resilient pagination data."""
+        """Return pagination data while skipping deleted dataset rows."""
         dataset = self.indexed_dataset()
         total = len(self.dataset())
 
-        if index is None:
-            index = 0
-
         assert isinstance(index, int) and 0 <= index < total
-        assert isinstance(page_size, int) and page_size > 0
 
         data = []
         current_index = index
 
-        while current_index < total and len(data) < page_size:
+        while len(data) < page_size and current_index < total:
             if current_index in dataset:
                 data.append(dataset[current_index])
-            current_index += 1
-
-        while current_index < total and current_index not in dataset:
             current_index += 1
 
         return {
             "index": index,
             "data": data,
             "page_size": len(data),
-            "next_index": current_index if current_index < total else None
+            "next_index": current_index
         }
