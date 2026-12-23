@@ -38,8 +38,8 @@ class Server:
         """Return deletion-resilient pagination data."""
         dataset = self.indexed_dataset()
 
-        assert isinstance(index, int)
-        assert 0 <= index < len(self.dataset())
+        assert index is not None
+        assert 0 <= index < len(dataset)
 
         data = []
         current_index = index
