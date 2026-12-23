@@ -37,16 +37,19 @@ class Server:
                         page_size: int = 10) -> Dict:
         """Return deletion-resilient pagination data."""
         dataset = self.indexed_dataset()
+        total = len(self.dataset())
 
-        assert index is not None
-        assert 0 <= index < len(dataset)
+        assert isinstance(index, int) and 0 <= index < total
 
         data = []
         current_index = index
 
-        while len(data) < page_size and current_index < len(self.dataset()):
+        while len(data) < page_size and current_index < total:
             if current_index in dataset:
                 data.append(dataset[current_index])
+            current_index += 1
+
+        while current_index < total and current_index not in dataset:
             current_index += 1
 
         return {
